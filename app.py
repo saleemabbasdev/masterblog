@@ -5,16 +5,19 @@ app = Flask(__name__)
 
 
 def load_posts():
-    with open('posts.json', 'r') as file:
+    """Load all blog posts from posts.json and return them as a list."""
+    with open('posts.json', 'r', encoding='utf-8') as file:
         return json.load(file)
 
 
 def save_posts(posts):
-    with open('posts.json', 'w') as file:
+    """Save the given list of blog posts to posts.json."""
+    with open('posts.json', 'w', encoding='utf-8') as file:
         json.dump(posts, file, indent=4)
 
 
 def fetch_post_by_id(post_id):
+    """Return the post with the given ID, or None if it does not exist."""
     for post in load_posts():
         if post['id'] == post_id:
             return post
@@ -23,12 +26,14 @@ def fetch_post_by_id(post_id):
 
 @app.route('/')
 def index():
+    """Show the home page with all blog posts."""
     blog_posts = load_posts()
     return render_template('index.html', posts=blog_posts)
 
 
 @app.route('/add', methods=['GET', 'POST'])
 def add():
+    """Show the add-post form and save a new post on submit."""
     if request.method == 'POST':
         posts = load_posts()
         # Unique id: highest existing id + 1 (1 if the list is empty)
@@ -46,6 +51,7 @@ def add():
 
 @app.route('/delete/<int:post_id>')
 def delete(post_id):
+    """Delete the post with the given ID and go back to the home page."""
     posts = load_posts()
     posts = [p for p in posts if p['id'] != post_id]
     save_posts(posts)
@@ -54,6 +60,7 @@ def delete(post_id):
 
 @app.route('/update/<int:post_id>', methods=['GET', 'POST'])
 def update(post_id):
+    """Show the update form for a post and save the changes on submit."""
     post = fetch_post_by_id(post_id)
     if post is None:
         return "Post not found", 404
